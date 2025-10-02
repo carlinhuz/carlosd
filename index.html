@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NewsPortal — Atualidades & Notícias</title>
+  <style>
+    /* Reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:'Helvetica Neue', Arial, sans-serif}
+    a{color:inherit;text-decoration:none}
+
+    /* Theme variables */
+    :root {
+      --bg-color: #121212;
+      --text-color: #e0e0e0;
+      --border-color: #2a2a2a;
+      --card-bg: #1e1e1e;
+      --card-bg-secondary: #2a2a2a;
+      --primary-color: #1e90ff;
+      --primary-hover: #0d6efd;
+      --accent-color: #c62828;
+      --accent-hover: #e53935;
+      --text-muted: #aaa;
+      --highlight-text: #fff;
+    }
+
+    /* Light theme */
+    body.light {
+      --bg-color: #f5f5f5;
+      --text-color: #333;
+      --border-color: #ddd;
+      --card-bg: #fff;
+      --card-bg-secondary: #f0f0f0;
+      --primary-color: #007bff;
+      --primary-hover: #0056b3;
+      --accent-color: #d32f2f;
+      --accent-hover: #b71c1c;
+      --text-muted: #666;
+      --highlight-text: #000;
+    }
+
+    body {
+      background: var(--bg-color);
+      color: var(--text-color);
+      transition: all .3s ease;
+    }
+
+    /* Page layout */
+    .container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+    header{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--border-color)}
+    .logo{font-weight:700;font-size:22px;color:var(--primary-color);cursor:pointer;padding:8px 12px;border-radius:8px;transition:all .3s ease}
+    .logo:hover{background:var(--primary-hover);color:#fff}
+    nav{display:flex;gap:22px;align-items:center;font-size:15px}
+    nav a {transition: color .3s;}
+    nav a.active {color: var(--primary-color); font-weight: 600;}
+    nav a:hover {color: var(--primary-color);}
+    
+    /* Theme toggle button */
+    .theme-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 8px;
+      color: var(--text-color);
+    }
+    .theme-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    /* Botões */
+    .btn,
+    .cta,
+    .subscribe,
+    .action-btn {
+      padding:10px 18px;
+      border-radius:999px;
+      border:none;
+      background:var(--primary-color);
+      color:#fff;
+      cursor:pointer;
+      font-weight:600;
+      transition:all .3s ease;
+      display:inline-block;
+    }
+    .btn:hover,
+    .cta:hover,
+    .subscribe:hover,
+    .action-btn:hover {
+      background:var(--primary-hover);
+      transform:scale(1.06) translateY(-2px);
+      box-shadow:0 6px 14px rgba(0,0,0,0.2);
+    }
+
+    /* CTA em vermelho */
+    .cta { background:var(--accent-color); }
+    .cta:hover { background:var(--accent-hover); }
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:30px;align-items:center;margin:40px 0}
+    .hero h1{font-size:42px;line-height:1.1;margin-bottom:14px;color:var(--highlight-text)}
+    .hero p{color:var(--text-muted);max-width:540px;margin-bottom:22px;font-size:17px}
+    .hero-right{display:grid;grid-template-columns:1fr 160px;gap:16px;align-content:start}
+    .hero-card{background:var(--card-bg);height:220px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--primary-color);font-weight:600;box-shadow:0 4px 8px rgba(0,0,0,0.2);transition:all .3s ease;overflow:hidden;position:relative}
+    .hero-card:hover{transform:scale(1.05);box-shadow:0 8px 16px rgba(0,0,0,0.3)}
+    .hero-card.small{height:100px;background:var(--card-bg-secondary);color:var(--accent-color)}
+    .hero-card.small:hover{transform:scale(1.05);box-shadow:0 8px 16px rgba(0,0,0,0.3)}
+    
+    /* Imagens */
+    .card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+    .card-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 18px;
+      text-align: center;
+      padding: 20px;
+    }
+    .hero-card.small .card-overlay {
+      font-size: 14px;
+      padding: 10px;
+    }
+
+    /* Sections */
+    section{margin-top:60px}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .section-title h2{font-size:24px;color:var(--primary-color)}
+    .filters{margin-top:8px;display:flex;gap:12px;flex-wrap:wrap;font-size:14px}
+    .filters span{padding:6px 12px;border-radius:16px;background:var(--card-bg);color:var(--primary-color);cursor:pointer;transition:all .3s ease}
+    .filters span:hover{background:var(--primary-color);color:#fff;transform:scale(1.08);box-shadow:0 4px 12px rgba(0,0,0,0.2)}
+
+    .destinations{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:20px}
+    .dest-card{background:var(--card-bg);height:180px;border-radius:10px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:var(--primary-color);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,0.2);transition:all .3s ease;cursor:pointer;overflow:hidden;position:relative}
+    .dest-card:hover{transform:translateY(-6px) scale(1.05);box-shadow:0 8px 20px rgba(0,0,0,0.3)}
+    .dest-card:hover .dest-label{color:#fff}
+    .dest-label{font-size:13px;color:var(--text-muted);margin-top:8px;transition:color .3s;position:relative;z-index:3}
+    .dest-card-title{position:relative;z-index:3;color: white; font-weight: 700;}
+
+    /* Latest stories */
+    .stories-grid{display:grid;grid-template-columns:1fr 300px;gap:22px}
+    .story-big{background:var(--card-bg-secondary);height:240px;border-radius:10px;padding:16px;color:var(--accent-color);font-weight:600;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,0.2);overflow:hidden;position:relative}
+    .story-list{display:flex;flex-direction:column;gap:14px}
+    .story-item{background:var(--card-bg);border-left:5px solid var(--primary-color);border-radius:6px;padding:12px;font-size:14px;color:var(--text-color);transition:background .3s;display:flex;align-items:center;gap:10px}
+    .story-item:hover{background:var(--card-bg-secondary)}
+    .story-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+
+    /* Newsletter */
+    .newsletter{background:var(--card-bg);color:var(--highlight-text);border-radius:14px;padding:40px;margin-top:60px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,0.2);position:relative;overflow:hidden}
+    .newsletter::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80');background-size:cover;opacity:0.3;z-index:0}
+    .newsletter h3{font-size:22px;margin-bottom:16px;position:relative;z-index:1}
+    .newsletter input{padding:12px 14px;border-radius:8px;border:none;width:320px;margin-right:10px;max-width:80%;background:var(--card-bg-secondary);color:var(--text-color);position:relative;z-index:1}
+    .newsletter .subscribe{background:var(--accent-color);position:relative;z-index:1}
+    .newsletter .subscribe:hover{background:var(--accent-hover);}
+    .newsletter p{position:relative;z-index:1}
+
+    footer{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:40px;padding:40px 0 60px;color:var(--text-muted);font-size:14px;border-top:1px solid var(--border-color)}
+    footer h4{margin-bottom:8px;color:var(--primary-color);font-size:15px}
+    .copyright {grid-column: 1 / -1; text-align: center; margin-top: 20px; font-size: 12px; color: var(--text-muted);}
+    .social-link {display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; transition: color .3s;}
+    .social-link:hover {color: var(--primary-color);}
+
+    /* Páginas específicas */
+    .page {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .page.active {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .breadcrumb {
+      margin: 20px 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    
+    .breadcrumb a {
+      color: var(--primary-color);
+    }
+    
+    .article-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 30px;
+    }
+    
+    .article-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      transition: transform 0.3s ease;
+    }
+    
+    .article-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .article-image {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+    
+    .article-content {
+      padding: 15px;
+    }
+    
+    .article-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--highlight-text);
+    }
+    
+    .article-excerpt {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 15px;
+    }
+    
+    .article-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    
+    .category-tag {
+      background: var(--primary-color);
+      color: white;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+    }
+    
+    .page-header {
+      margin-bottom: 30px;
+    }
+    
+    .page-header h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+      color: var(--highlight-text);
+    }
+    
+    .page-header p {
+      color: var(--text-muted);
+      max-width: 600px;
+    }
+
+    /* Responsive */
+    @media (max-width:1000px){
+      .hero{grid-template-columns:1fr 320px}
+      .destinations{grid-template-columns:repeat(3,1fr)}
+      .article-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:760px){
+      .hero{grid-template-columns:1fr}
+      .hero-right{grid-template-columns:1fr 1fr}
+      .destinations{grid-template-columns:repeat(2,1fr)}
+      .stories-grid{grid-template-columns:1fr}
+      footer{grid-template-columns:repeat(2,1fr)}
+      .newsletter input{width:100%;margin-bottom:10px}
+      .article-grid{grid-template-columns:1fr}
+    }
+    @media (max-width:420px){
+      .destinations{grid-template-columns:1fr}
+      header{padding:8px 0}
+      .hero h1{font-size:30px}
+      nav{flex-wrap:wrap;gap:10px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="/" class="logo" data-page="home">NewsPortal</a>
+      <nav>
+        <a href="#" data-page="home" class="active">Início</a>
+        <a href="#" data-page="politica">Política</a>
+        <a href="#" data-page="economia">Economia</a>
+        <a href="#" data-page="mundo">Mundo</a>
+        <a href="#" data-page="esportes">Esportes</a>
+        <a href="#" data-page="cultura">Cultura</a>
+        <button class="btn">Assine</button>
+        <button class="theme-toggle" aria-label="Alternar tema">🌙</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Página Inicial -->
+      <div class="page active" id="home">
+        <section class="hero">
+          <div>
+            <h1>Últimas Notícias,<br> Análises &<br> Atualidades</h1>
+            <p>Fique informado com matérias atualizadas, reportagens exclusivas e cobertura ao vivo dos principais acontecimentos do Brasil e do mundo.</p>
+            <a class="cta" href="#">Leia agora</a>
+          </div>
+          <div class="hero-right">
+            <a href="/destaque" class="hero-card">
+              <img src="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Destaque principal" class="card-image">
+              <div class="card-overlay">Manchete do Dia: Novas Descobertas Científicas</div>
+            </a>
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <a href="/extra" class="hero-card small">
+                <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Notícia extra" class="card-image">
+                <div class="card-overlay">Entrevista Exclusiva</div>
+              </a>
+              <a href="/flash" class="hero-card small">
+                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Notícia flash" class="card-image">
+                <div class="card-overlay">Notícia Urgente</div>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-title">
+            <h2>Seções em Destaque</h2>
+            <button class="action-btn">Ver todas</button>
+          </div>
+          <div class="filters">
+            <span data-page="politica">Política</span>
+            <span data-page="esportes">Esportes</span>
+            <span data-page="economia">Economia</span>
+            <span data-page="tecnologia">Tecnologia</span>
+            <span data-page="cultura">Cultura</span>
+          </div>
+
+          <div class="destinations">
+            <div>
+              <div class="dest-card" data-page="politica">
+                <img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Política" class="card-image">
+                <div class="dest-card-title">Política</div>
+              </div>
+              <div class="dest-label">Cobertura ao vivo do Congresso</div>
+            </div>
+            <div>
+              <div class="dest-card" data-page="esportes">
+                <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Esportes" class="card-image">
+                <div class="dest-card-title">Esportes</div>
+              </div>
+              <div class="dest-label">Resultados e análises da rodada</div>
+            </div>
+            <div>
+              <div class="dest-card" data-page="economia">
+                <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Economia" class="card-image">
+                <div class="dest-card-title">Economia</div>
+              </div>
+              <div class="dest-label">Mercado financeiro e negócios</div>
+            </div>
+            <div>
+              <div class="dest-card" data-page="tecnologia">
+                <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Tecnologia" class="card-image">
+                <div class="dest-card-title">Tecnologia</div>
+              </div>
+              <div class="dest-label">Inovações e tendências globais</div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-title">
+            <h2>Últimas Matérias</h2>
+            <button class="action-btn">Receber Alertas</button>
+          </div>
+          <div class="stories-grid">
+            <div>
+              <div class="story-big">
+                <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Capa do dia" class="card-image">
+                <div class="card-overlay">Eleições 2024: o que esperar dos próximos debates</div>
+              </div>
+              <p style="margin-top:10px;color:var(--text-muted)">Especialistas analisam as estratégias dos candidatos para os próximos encontros</p>
+            </div>
+            <div class="story-list">
+              <div class="story-item">
+                <div class="story-icon" style="background:#f39c12">📈</div>
+                <div>Mercado reage após anúncio de novas medidas econômicas</div>
+              </div>
+              <div class="story-item">
+                <div class="story-icon" style="background:#e74c3c">⚽</div>
+                <div>Seleção brasileira vence amistoso internacional por 3x1</div>
+              </div>
+              <div class="story-item">
+                <div class="story-icon" style="background:#1abc9c">🎭</div>
+                <div>Festival de cinema reúne grandes nomes da cultura nacional</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="newsletter">
+          <h3>Receba Notícias em Tempo Real</h3>
+          <form style="margin-top:16px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap">
+            <input aria-label="seu email" placeholder="seu@email.com" />
+            <button class="subscribe">Inscreva-se</button>
+          </form>
+          <p style="font-size:12px;margin-top:10px;color:rgba(255,255,255,0.7)">Ao assinar, você concorda com nossa política de privacidade.</p>
+        </section>
+      </div>
+
+      <!-- Página de Economia -->
+      <div class="page" id="economia">
+        <div class="breadcrumb">
+          <a href="#" data-page="home">Início</a> > Economia
+        </div>
+        
+        <div class="page-header">
+          <h1>Economia Mundial</h1>
+          <p>Análises de mercado, indicadores financeiros, políticas econômicas e tendências globais que impactam seu bolso.</p>
+        </div>
+
+        <div class="article-grid">
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Mercado financeiro" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Bolsa brasileira tem maior alta do ano após anúncio do pacote econômico</div>
+              <div class="article-excerpt">Ibovespa fecha em alta de 3,2% impulsionado por setores de commodities e varejo.</div>
+              <div class="article-meta">
+                <span>Há 2 horas</span>
+                <span class="category-tag">Mercado</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Inflação" class="article-image">
+            <div class="article-content">
+              <div class="article-title">IPCA-15 fica em 0,35% em setembro, abaixo das expectativas do mercado</div>
+              <div class="article-excerpt">Desaceleração da inflação amplia espaço para novos cortes na taxa Selic.</div>
+              <div class="article-meta">
+                <span>Há 5 horas</span>
+                <span class="category-tag">Inflação</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1553729459-efe14ef6055d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Dólar" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Dólar opera em queda frente ao real com fluxo positivo de investimentos</div>
+              <div class="article-excerpt">Moeda americana recua 1,2% e fecha a R$ 5,21, menor patamar em três meses.</div>
+              <div class="article-meta">
+                <span>Há 7 horas</span>
+                <span class="category-tag">Câmbio</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Juros" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Copom reduz Selic para 10,25% ao ano e sinaliza novos cortes</div>
+              <div class="article-excerpt">Decisão unânime do comitê mantém ritmo de redução de 0,5 ponto percentual.</div>
+              <div class="article-meta">
+                <span>Ontem</span>
+                <span class="category-tag">Juros</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Criptomoedas" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Bitcoin supera US$ 70 mil com aumento da adoção institucional</div>
+              <div class="article-excerpt">Criptomoeda atinge maior valor desde novembro de 2021 com entrada de novos fundos.</div>
+              <div class="article-meta">
+                <span>Ontem</span>
+                <span class="category-tag">Cripto</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Energia" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Setor de energia renovável atrai R$ 42 bi em investimentos no primeiro semestre</div>
+              <div class="article-excerpt">Expansão de parques eólicos e solares impulsiona geração de empregos no Nordeste.</div>
+              <div class="article-meta">
+                <span>2 dias atrás</span>
+                <span class="category-tag">Energia</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Página de Política -->
+      <div class="page" id="politica">
+        <div class="breadcrumb">
+          <a href="#" data-page="home">Início</a> > Política
+        </div>
+        
+        <div class="page-header">
+          <h1>Política Nacional</h1>
+          <p>Cobertura completa do Congresso Nacional, decisões do Executivo, eleições e os bastidores do poder.</p>
+        </div>
+
+        <div class="article-grid">
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Congresso" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Câmara aprova projeto que altera regras do orçamento secreto</div>
+              <div class="article-excerpt">Texto segue para o Senado com mudanças na distribuição de emendas parlamentares.</div>
+              <div class="article-meta">
+                <span>Há 3 horas</span>
+                <span class="category-tag">Congresso</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1551135049-4f1b9e8d0c7a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Eleições" class="article-image">
+            <div class="article-content">
+              <div class="article-title">TSE define datas para debates das eleições municipais de 2024</div>
+              <div class="article-excerpt">Primeiro encontro entre candidatos a prefeito será no dia 15 de setembro.</div>
+              <div class="article-meta">
+                <span>Há 6 horas</span>
+                <span class="category-tag">Eleições</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1582657118090-af35eefc995e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="STF" class="article-image">
+            <div class="article-content">
+              <div class="article-title">STF julga constitucionalidade de lei sobre fake news nesta quarta</div>
+              <div class="article-excerpt">Ministros analisam dispositivos que tratam da responsabilidade de plataformas digitais.</div>
+              <div class="article-meta">
+                <span>Ontem</span>
+                <span class="category-tag">Judiciário</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1565689228866-1d7db7864cbd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Governo Federal" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Governo anuncia programa de infraestrutura com R$ 80 bilhões</div>
+              <div class="article-excerpt">Recursos serão destinados a obras de transporte, saneamento e energia em todo o país.</div>
+              <div class="article-meta">
+                <span>Ontem</span>
+                <span class="category-tag">Governo</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1576086213369-97f0cdf41e6b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Diplomacia" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Presidente inicia visita oficial à China para ampliar parcerias comerciais</div>
+              <div class="article-excerpt">Agenda inclui encontros com empresários e assinatura de acordos bilaterais.</div>
+              <div class="article-meta">
+                <span>2 dias atrás</span>
+                <span class="category-tag">Diplomacia</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1589578527966-fdac0f44566c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Orçamento" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Relator do Orçamento apresenta nova versão do projeto com cortes de R$ 15 bi</div>
+              <div class="article-excerpt">Texto mantém prioridades do governo, mas reduz despesas discricionárias.</div>
+              <div class="article-meta">
+                <span>2 dias atrás</span>
+                <span class="category-tag">Orçamento</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Página de Esportes -->
+      <div class="page" id="esportes">
+        <div class="breadcrumb">
+          <a href="#" data-page="home">Início</a> > Esportes
+        </div>
+        
+        <div class="page-header">
+          <h1>Esportes</h1>
+          <p>Tudo sobre futebol, basquete, F1, Olimpíadas e os principais eventos esportivos do Brasil e do mundo.</p>
+        </div>
+
+        <div class="article-grid">
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Futebol" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Flamengo vence clássico e assume liderança do Campeonato Brasileiro</div>
+              <div class="article-excerpt">Time rubro-negro vence por 2x1 com gols de Gabigol e Arrascaeta no Maracanã.</div>
+              <div class="article-meta">
+                <span>Há 1 hora</span>
+                <span class="category-tag">Futebol</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Basquete" class="article-image">
+            <div class="article-content">
+              <div class="article-title">NBA: Warriors vencem os Lakers em jogo decisivo da temporada</div>
+              <div class="article-excerpt">Stephen Curry marca 38 pontos e garante vaga nos playoffs da conferência Oeste.</div>
+              <div class="article-meta">
+                <span>Há 4 horas</span>
+                <span class="category-tag">Basquete</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1562077772-3bd90403f7f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Fórmula 1" class="article-image">
+            <div class="article-content">
+              <div class="article-title">GP do Brasil: Verstappen vence e se aproxima do tricampeonato</div>
+              <div class="article-excerpt">Piloto da Red Bull domina corrida em Interlagos e amplia vantagem na liderança.</div>
+              <div class="article-meta">
+                <span>Ontem</span>
+                <span class="category-tag">Fórmula 1</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Tênis" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Bia Haddad vence torneio de Madrid e sobe para 12ª posição no ranking</div>
+              <div class="article-excerpt">Brasileira conquista terceiro título da carreira após vitória sobre tenista polonesa.</div>
+              <div class="article-meta">
+                <span>Ontem</span>
+                <span class="category-tag">Tênis</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1547347298-4074fc3086f0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Vôlei" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Seleção masculina de vôlei vence a Itália e garante vaga nas Olimpíadas</div>
+              <div class="article-excerpt">Time brasileiro vence por 3 sets a 1 em jogo válido pelo pré-olímpico mundial.</div>
+              <div class="article-meta">
+                <span>2 dias atrás</span>
+                <span class="category-tag">Vôlei</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Natação" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Fratus quebra recorde sul-americano nos 50m livre em competição nos EUA</div>
+              <div class="article-excerpt">Brasileiro marca 21,27 segundos e se consolida como favorito para Paris 2024.</div>
+              <div class="article-meta">
+                <span>2 dias atrás</span>
+                <span class="category-tag">Natação</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Página de Cultura -->
+      <div class="page" id="cultura">
+        <div class="breadcrumb">
+          <a href="#" data-page="home">Início</a> > Cultura
+        </div>
+        
+        <div class="page-header">
+          <h1>Cultura</h1>
+          <p>Cinema, música, teatro, literatura e as principais manifestações artísticas e culturais do Brasil e do mundo.</p>
+        </div>
+
+        <div class="article-grid">
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1489599809505-f2d4cce1db4d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Cinema" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Festival de Cannes anuncia programação com 4 filmes brasileiros</div>
+              <div class="article-excerpt">Produções nacionais competem na mostra principal do evento francês.</div>
+              <div class="article-meta">
+                <span>Há 2 horas</span>
+                <span class="category-tag">Cinema</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Música" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Anitta anuncia nova turnê mundial com datas na Europa e EUA</div>
+              <div class="article-excerpt">Cantora se apresenta em 35 cidades começando por Lisboa em outubro.</div>
+              <div class="article-meta">
+                <span>Há 5 horas</span>
+                <span class="category-tag">Música</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1547036967-23d11aacaee0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Literatura" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Itamar Vieira Junior vence Prêmio Jabuti com "Torto Arado"</div>
+              <div class="article-excerpt">Romance sobre comunidades quilombolas é eleito melhor livro do ano.</div>
+              <div class="article-meta">
+                <span>Ontem</span>
+                <span class="category-tag">Literatura</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Teatro" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Peça "Hamlet" com Rodrigo Santoro tem temporada esgotada em SP</div>
+              <div class="article-excerpt">Montagem contemporânea da obra de Shakespeare fica em cartaz até dezembro.</div>
+              <div class="article-meta">
+                <span>Ontem</span>
+                <span class="category-tag">Teatro</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1536922246289-88c42f957773?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Artes plásticas" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Exposição de Tarsila do Amaral bate recorde de visitação no MASP</div>
+              <div class="article-excerpt">Mostra reúne 120 obras da artista modernista, incluindo "Abaporu".</div>
+              <div class="article-meta">
+                <span>2 dias atrás</span>
+                <span class="category-tag">Artes</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Dança" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Balé da Cidade de São Paulo estreia nova coreografia no Theatro Municipal</div>
+              <div class="article-excerpt">Espetáculo "Metamorfoses" une música clássica e elementos de dança contemporânea.</div>
+              <div class="article-meta">
+                <span>2 dias atrás</span>
+                <span class="category-tag">Dança</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Página de Mundo -->
+      <div class="page" id="mundo">
+        <div class="breadcrumb">
+          <a href="#" data-page="home">Início</a> > Mundo
+        </div>
+        
+        <div class="page-header">
+          <h1>Notícias Internacionais</h1>
+          <p>Principais acontecimentos globais, relações internacionais, conflitos, diplomacia e economia mundial.</p>
+        </div>
+
+        <div class="article-grid">
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1587332278432-d1c19c5f7e6c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="ONU" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Assembleia Geral da ONU discute crise climática e conflitos globais</div>
+              <div class="article-excerpt">Líderes mundiais se reúnem em Nova York para debater acordos multilaterais.</div>
+              <div class="article-meta">
+                <span>Há 3 horas</span>
+                <span class="category-tag">Política</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1589652717521-10c0d092dea9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="UE" class="article-image">
+            <div class="article-content">
+              <div class="article-title">União Europeia anuncia novo pacote de sanções à Rússia</div>
+              <div class="article-excerpt">Medidas incluem restrições a exportações de tecnologia e bens de luxo.</div>
+              <div class="article-meta">
+                <span>Há 6 horas</span>
+                <span class="category-tag">Conflitos</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1531058020387-3be344556be6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="China" class="article-image">
+            <div class="article-content">
+              <div class="article-title">China anuncia crescimento de 5,2% no PIB do terceiro trimestre</div>
+              <div class="article-excerpt">Economia asiática supera expectativas apesar de crise no setor imobiliário.</div>
+              <div class="article-meta">
+                <span>Ontem</span>
+                <span class="category-tag">Economia</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="EUA" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Eleições nos EUA: candidatos iniciam campanha para disputa presidencial</div>
+              <div class="article-excerpt">Republicanos e democratas realizam primeiros comícios em estados-chave.</div>
+              <div class="article-meta">
+                <span>Ontem</span>
+                <span class="category-tag">Política</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1589652717521-10c0d092dea9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="África" class="article-image">
+            <div class="article-content">
+              <div class="article-title">Cúpula da União Africana discute integração econômica e segurança</div>
+              <div class="article-excerpt">Líderes continentais se reúnem em Adis Abeba para tratar de cooperação regional.</div>
+              <div class="article-meta">
+                <span>2 dias atrás</span>
+                <span class="category-tag">Política</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="article-card">
+            <img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" alt="Mudanças climáticas" class="article-image">
+            <div class="article-content">
+              <div class="article-title">COP28: países fecham acordo histórico sobre fundo climático</div>
+              <div class="article-excerpt">Nações desenvolvidas se comprometem a financiar transição energética global.</div>
+              <div class="article-meta">
+                <span>2 dias atrás</span>
+                <span class="category-tag">Meio Ambiente</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div>
+          <strong style="color:var(--primary-color)">NewsPortal</strong>
+          <p style="margin-top:10px">Siga-nos</p>
+          <a href="https://instagram.com/NewsPortal" class="social-link" target="_blank">📸 @NewsPortal</a>
+        </div>
+        <div>
+          <h4>Seções</h4>
+          <p>Política • Economia • Mundo • Esportes • Cultura</p>
+        </div>
+        <div>
+          <h4>Institucional</h4>
+          <p>Quem somos • Contato • Carreiras</p>
+        </div>
+        <div>
+          <h4>Ajuda</h4>
+          <p>FAQ • Termos • Privacidade</p>
+        </div>
+        <div class="copyright">
+          &copy; 2025 NewsPortal. Criado por Carlos Daniel. Todos os direitos reservados.
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Sistema de navegação entre páginas
+    document.addEventListener('DOMContentLoaded', function() {
+      const themeToggle = document.querySelector('.theme-toggle');
+      themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('light');
+        themeToggle.textContent = document.body.classList.contains('light') ? '🌞' : '🌙';
+      });
+
+      // Navegação entre páginas
+      const navLinks = document.querySelectorAll('nav a, .logo, .filters span, .dest-card');
+      
+      navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const pageId = this.getAttribute('data-page') || 'home';
+          showPage(pageId);
+          
+          // Atualizar navegação ativa
+          document.querySelectorAll('nav a').forEach(navLink => {
+            navLink.classList.remove('active');
+          });
+          
+          if (this.tagName === 'A' && this.parentElement.tagName === 'NAV') {
+            this.classList.add('active');
+          }
+        });
+      });
+
+      function showPage(pageId) {
+        // Esconder todas as páginas
+        document.querySelectorAll('.page').forEach(page => {
+          page.classList.remove('active');
+        });
+        
+        // Mostrar a página selecionada
+        const targetPage = document.getElementById(pageId);
+        if (targetPage) {
+          targetPage.classList.add('active');
+          
+          // Scroll para o topo
+          window.scrollTo(0, 0);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
